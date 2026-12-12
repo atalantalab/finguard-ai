@@ -871,3 +871,9 @@ st.caption(
     "Индекс здоровья и прогноз являются ориентировочными "
     "управленческими оценками, а не финансовым аудитом."
 )
+st.markdown("---")
+st.caption(
+    "**Disclaimer / Отказ от ответственности:** FinGuard AI is an educational prototype built on synthetic demonstration data. "
+    "All financial metrics, credit health scores, and AI-generated recommendations are for informational purposes only and do not constitute official financial, legal, or investment advice. / "
+    "FinGuard AI — учебный прототип, использующий синтетические демонстрационные данные. Все расчёты, индексы и советы ИИ носят исключительно ознакомительный характер и не являются официальным финансовым или инвестиционным аудитом."
+)
