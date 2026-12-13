@@ -49,14 +49,15 @@ The goal is to make financial warning signs easier to understand and support ear
 
 _Add screenshots or GIFs here once captured from the working app._
 
-| Dashboard | Cash-flow forecast | AI action plan |
-|---|---|---|
-| `![Dashboard](docs/images/dashboard.png)` | `![Forecast](docs/images/forecast.png)` | `![AI plan](docs/images/advisor.png)` |
+| Store metrics & health index | Store cash-flow chart | Bakery cash-gap chart | Bakery AI recovery plan |
+|---|---|---|---|
+| ![Store metrics](assets/store.png) | ![Store chart](assets/store1.png) | ![Bakery chart](assets/bakery.png) | ![Bakery AI plan](assets/bakery1.png) |
 
 Suggested screenshots:
-- `docs/images/dashboard.png` — metric cards and expense-leak result
-- `docs/images/forecast.png` — historical and projected balance chart
-- `docs/images/advisor.png` — bilingual AI recommendations
+- `assets/store.png` — profitable store metrics and health index
+- `assets/store1.png` — profitable store cash-flow chart
+- `assets/bakery.png` — bakery cash-gap / loss chart
+- `assets/bakery1.png` — bakery AI recovery plan
 
 ## How It Works
 
