@@ -116,10 +116,8 @@ flowchart TD
 
 ```bash
 git clone https://github.com/atalantalab/finguard-ai.git
-cd FinGuard-AI
+cd finguard-ai
 ```
-
-Replace `atalantalab/finguard-ai` with the actual repository address.
 
 ### 2. Install dependencies
 
