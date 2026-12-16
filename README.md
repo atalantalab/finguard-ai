@@ -1,3 +1,4 @@
+```markdown
 # FinGuard AI
 ### AI-Assisted Cash-Flow Monitoring and Early-Warning Analytics for Small Businesses
 
@@ -8,7 +9,7 @@
 [![Analytics](https://img.shields.io/badge/Analytics-pandas%20%7C%20Plotly-150458)](https://pandas.pydata.org/)
 [![AI](https://img.shields.io/badge/AI-Google%20Gemini-4285F4)](https://ai.google.dev/)
 
-**Live demo:** [https://finguard-ai-app.streamlit.app/] (https://finguard-ai-app.streamlit.app/) 
+**Live demo:** [https://finguard-ai-app.streamlit.app/](https://finguard-ai-app.streamlit.app/)  
 **Repository:** _This GitHub repository_
 
 ---
@@ -26,10 +27,10 @@ Many small-business owners rely on spreadsheets or review their finances only af
 
 FinGuard AI is a Python-based financial analysis web application built with Streamlit. It allows users to upload a transaction CSV or launch a built-in sample business with one click.
 
-The application combines **deterministic financial calculations** with an **AI-generated advisory layer**:
+The application combines **deterministic financial calculations** with an **AI-generated and self-verified advisory layer**:
 
-1. **Math Agent** — calculates cash-flow metrics, projects the balance, identifies potential cash-shortfall dates, estimates a business-health indicator, and detects expense categories with the largest increase.
-2. **AI Advisor Agent** — receives the prepared metrics and produces a concise action plan in Russian and English. The AI advises on the figures; it does not replace or independently verify the accounting calculations.
+1. **Math Engine (`math_engine.py`)** — cleans CSV inputs, calculates cash-flow metrics, simulates What-If scenarios (`0–80%`), projects balances, identifies potential cash-shortfall dates, estimates a business-health index (`0–100`), and detects expense categories with the largest increase.
+2. **AI Advisor & Critic / Verifier Agent (`ai_agents.py`)** — generates a concise 3-step action plan in Russian and English grounded in the report, then runs a **Math Guard** audit against verified `pandas` metrics (with retry/fallback handling and single-pass regeneration if needed).
 
 The goal is to make financial warning signs easier to understand and support earlier, better-informed decisions.
 
@@ -37,77 +38,69 @@ The goal is to make financial warning signs easier to understand and support ear
 
 - **CSV transaction upload** — reads financial history using a semicolon (`;`) delimiter and cleans spaces and common formatting in numeric fields.
 - **One-click demo mode** — built-in sample coffee-shop data lets reviewers explore the dashboard without uploading a file.
-- **Cash-balance forecasting** — projects the balance over a configurable horizon using average daily net cash flow.
-- **Cash-shortfall warning** — highlights the first projected date on which the balance falls below zero, when that event occurs within the forecast window.
-- **Interactive Plotly chart** — displays historical and projected balance, with a green positive-balance line and a red shaded area below zero.
-- **Business-health index (0–100)** — a transparent, heuristic indicator based on selected cash-flow and liquidity measures.
-- **Expense-leak detector** — compares expense categories across two periods and highlights the category with the largest absolute increase.
-- **Gemini-powered action plan** — returns three practical recommendations in Russian and three in English, grounded in the report’s metrics.
-- **KZT-first reporting** — financial amounts are displayed in Kazakhstani tenge (₸).
+- **What-If scenario simulator** — interactive sliders (`0–80%`) for reducing the top expense leak and increasing revenue, dynamically updating the forecast and chart.
+- **Cash-balance forecasting** — projects the balance over a 30-day horizon using daily net cash flow.
+- **Cash-shortfall warning** — highlights the first projected date on which the balance falls below zero and the shortfall amount in KZT.
+- **Interactive Plotly chart** — displays historical and projected balance, with a green line and a red shaded shortfall zone below zero.
+- **Business-health index (0–100)** — a transparent, heuristic indicator based on cash-flow margin, liquidity runway, and forecast solvency.
+- **Expense-leak detector** — compares expense categories across two periods and highlights the category with the largest increase.
+- **Math Guard self-verification** — checks generated recommendations against `pandas` metrics before displaying them.
+- **KZT-first reporting** — financial amounts are displayed in Kazakhstani tenge (`₸`).
 
 ## Application Preview
-
-_Add screenshots or GIFs here once captured from the working app._
 
 | Store metrics & health index | Store cash-flow chart | Bakery cash-gap chart | Bakery AI recovery plan |
 |---|---|---|---|
 | ![Store metrics](assets/store.png) | ![Store chart](assets/store1.png) | ![Bakery chart](assets/bakery.png) | ![Bakery AI plan](assets/bakery1.png) |
 
-Suggested screenshots:
-- `assets/store.png` — profitable store metrics and health index
-- `assets/store1.png` — profitable store cash-flow chart
-- `assets/bakery.png` — bakery cash-gap / loss chart
-- `assets/bakery1.png` — bakery AI recovery plan
-
 ## How It Works
 
-```mermaid
-flowchart TD
-    A[CSV transaction history] --> B[Data cleaning and validation]
-    B --> C[Math Agent: pandas calculations]
-    C --> D[Financial report: KZT metrics]
-    D --> E[Streamlit dashboard and Plotly chart]
-    D --> F[AI Advisor Agent: Google Gemini]
-    F --> G[3 recommendations in Russian]
-    F --> H[3 recommendations in English]
-    E --> I[Owner reviews warning signs]
-    G --> I
-    H --> I
+### Data Flow Architecture
+
+```text
+[CSV / Demo Data]
+       │
+       ▼
+[Math Engine (pandas)] ──► Cash-flow metrics, Health Index, Cash-Gap Forecast, What-If (0–80%)
+       │
+       ▼
+[AI Advisor (Gemini)]  ──► Draft 3-step rescue plan (RU + EN)
+       │
+       ▼
+[Critic / Math Guard]  ──► Verifies numbers against pandas metrics (retry / 1x repair if needed)
+       │
+       ▼
+[Streamlit Dashboard]  ──► KPI cards, Plotly chart, What-If sliders, Verified advice, Limitations
+
 ```
 
 ### Architecture
 
-**Data layer**
-- Reads transaction records from a CSV file.
-- Normalizes dates, transaction types, categories, and numeric amounts.
-- Sorts records chronologically and prepares the dataset for analysis.
+* **Data & Math Layer (`math_engine.py`)** — parses semicolon-delimited CSVs or generates demo coffee-shop transactions, normalizes dates/types/amounts, runs What-If simulations, computes the health index and cash-gap forecast, and builds the Plotly chart.
+* **AI & Verification Layer (`ai_agents.py`)** — calls Google Gemini (`google-genai`) with retry/fallback logic, generates bilingual 3-step recommendations, and audits numerical consistency via **Math Guard**.
+* **Presentation Layer (`app.py`)** — provides the Streamlit UI, file uploader, What-If sliders, KPI cards, Plotly visualization, expandable report/table views, and methodology notes.
+* **Unit Tests (`test_math.py`)** — automated `pytest` checks validating number/type normalization, leak detection, cash-gap forecasting, health index bounds, and What-If recalculation.
 
-**Math Agent**
-- Aggregates income and expenses.
-- Calculates average daily income, expenses, and net cash flow.
-- Projects the balance over the forecast period.
-- Finds the first projected negative balance, if any.
-- Compares expense-category totals between periods.
-- Produces a heuristic health index and a structured report.
+## Comparative Business Analysis (3 Scenarios)
 
-**Dashboard**
-- Streamlit provides the user interface, upload control, demo button, metric cards, and data tables.
-- Plotly visualizes historical and forecast balances.
+Evaluated on synthetic/test transaction datasets in KZT (baseline What-If `0%`):
 
-**AI Advisor Agent**
-- Sends the calculated report to Google Gemini.
-- Requests a concise bilingual plan linked to reported figures.
-- Checks that the response contains exactly three items in each language.
+| Business Scenario | Current Balance | Cash-Gap Forecast | Deficit | Health Index | Top Expense Leak | Avg. Daily Net Flow |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Coffee Shop (Demo)** | `13 804 500 ₸` | None projected | `0 ₸` | `100 / 100` | `salaries` (`+260 000 ₸`, `100.0%`) | `+136 717 ₸` |
+| **Clothing Store (`clothing_store.csv`)** | `2 090 000 ₸` | None projected | `0 ₸` | `90 / 100` | `inventory` (`0.0%` period delta) | `+118 000 ₸` |
+| **Bakery (`bakery_cash_gap.csv`)** | `83 000 ₸` | `2026-10-18` | `10 800 ₸` | `0 / 100` | `flour_ingredients` (`+60 000 ₸`, `63.2%`) | `-13 400 ₸` |
 
 ## Technology Stack
 
 | Component | Technology | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | Application | Python | Core implementation |
 | Web interface | Streamlit | Interactive dashboard |
-| Data processing | pandas | CSV parsing and financial calculations |
+| Data processing | `pandas` | CSV parsing and financial calculations |
 | Visualization | Plotly | Interactive cash-balance chart |
-| AI advisory | Google Gemini API (`google-genai`) | Bilingual action recommendations |
+| AI advisory & audit | Google Gemini API (`google-genai`) | Bilingual recommendations & Math Guard check |
+| Testing | `pytest` | Unit tests for financial calculations |
 | Deployment | Streamlit Community Cloud | Public web demo |
 
 ## Quick Start
@@ -115,20 +108,23 @@ flowchart TD
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/atalantalab/finguard-ai.git
+git clone [https://github.com/atalantalab/finguard-ai.git](https://github.com/atalantalab/finguard-ai.git)
 cd finguard-ai
+
 ```
 
 ### 2. Install dependencies
 
 ```bash
 python -m pip install -r requirements.txt
+
 ```
 
 If `requirements.txt` is not available yet:
 
 ```bash
-python -m pip install streamlit pandas plotly google-genai
+python -m pip install streamlit pandas plotly google-genai pytest
+
 ```
 
 ### 3. Configure the Gemini API key
@@ -137,30 +133,31 @@ Create a local file named `.streamlit/secrets.toml`:
 
 ```toml
 GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
+
 ```
 
 Alternatively, set the `GEMINI_API_KEY` environment variable.
 
 **Security:** Never commit API keys, credentials, or `.streamlit/secrets.toml` to a public repository. Add the secrets file to `.gitignore`. For Streamlit Community Cloud, configure the key in the app’s Secrets settings.
 
-### 4. Run the application
+### 4. Run the application and tests
 
 ```bash
 streamlit run app.py
-```
+pytest -v test_math.py
 
-Open the local URL shown by Streamlit in your browser.
+```
 
 ### 5. Try the demo
 
-Choose **“Run Coffee Shop Demo”** (or the equivalent demo button in the interface) to load the built-in sample dataset. No external CSV is required for the demo.
+Choose **“Запустить пример кофейни”** (or upload a semicolon-delimited CSV) to explore the dashboard without external setup.
 
 ## CSV Data Format
 
 The app expects a semicolon-delimited CSV with transaction records. Core columns:
 
 | Column | Description | Example |
-|---|---|---|
+| --- | --- | --- |
 | `date` | Transaction date | `2026-12-11` |
 | `type` | `income` or `expense` | `expense` |
 | `category` | Transaction category | `milk_syrups` |
@@ -176,78 +173,59 @@ date;type;category;amount_kzt;description;current_balance
 2026-12-10;expense;milk_syrups;45000;Milk and syrups purchase;856000
 2026-12-11;income;sales;190000;Daily coffee shop sales;1046000
 2026-12-11;expense;rent;139458;Rent payment;906542
+
 ```
 
-Use consistent transaction types and dates. Amounts should be positive transaction values; the `type` column determines whether the transaction is income or expense. `current_balance` should represent the balance after each transaction.
+## Limitations
 
-## Example Use Case
-
-A coffee-shop owner uploads several months of transaction history. FinGuard AI summarizes the current balance and average daily cash movement, projects the balance, and identifies expense categories whose costs have increased between periods. The dashboard makes potential payment pressure visible, and the AI advisor proposes a short set of actions—such as reviewing supplier prices, reducing avoidable spending, or planning cash reserves around upcoming obligations.
-
-The built-in sample data is **synthetic demonstration data**. It is not a verified bank statement or evidence of the performance of a real coffee shop.
-
-## Project Impact
-
-FinGuard AI demonstrates how lightweight data analytics and generative AI can be combined to make financial information more understandable for small-business owners.
-
-Potential value:
-- Improve visibility into cash-flow patterns and upcoming risks.
-- Help owners investigate rising expense categories sooner.
-- Turn a financial summary into a short, accessible action checklist.
-- Provide an interactive prototype for exploring early-warning financial analytics.
-
-The project is an **early-warning and decision-support prototype**. It does not guarantee that a business will avoid insolvency, and it does not make lending decisions.
-
-## Limitations and Responsible Use
-
-- The forecast is an estimate based on historical averages. It may not capture seasonality, irregular bills, future sales changes, taxes, loan repayments, or payment timing unless those are represented in the transaction data and model.
-- The health index is a heuristic score designed for this prototype. It is **not a validated bank credit score**, creditworthiness assessment, or lending recommendation.
-- Expense-growth results depend on the chosen comparison periods and data quality. A category may show a high percentage increase simply because its earlier-period spending was small or zero.
-- Gemini-generated recommendations may be incomplete or incorrect. Review them against the business’s actual situation before taking action.
-- Do not upload sensitive personal information, account credentials, or unredacted banking details to an AI service.
-- This application is not a substitute for an accountant, financial adviser, or lender’s formal assessment.
+* **Sharp inflation spikes:** Linear daily cash-flow projections do not automatically model sudden price shocks from suppliers or rapid input cost inflation.
+* **Seasonality without 2+ years of history:** Short transaction histories cannot reliably separate recurring seasonal cycles (such as holidays, weather shifts, or academic terms) from structural trends.
+* **Sudden force majeure events:** Unexpected disruptions—such as equipment breakdowns, lease changes, temporary closures, or sharp foot-traffic drops—are outside deterministic baseline forecasts.
+* **Heuristic scoring & LLM scope:** The business-health index is a prototype management heuristic (not a bank credit score), and Math Guard checks metric consistency rather than guaranteeing full factual or accounting accuracy.
 
 ## Roadmap
 
-- [ ] Validate CSV parsing against additional bank-export formats.
-- [ ] Add configurable rent, payroll, supplier-payment, and tax schedules.
-- [ ] Add stress scenarios for lower sales and higher expenses.
-- [ ] Improve forecast logic with recurring obligations and seasonality.
-- [ ] Add unit tests for calculations, data cleaning, and edge cases.
-- [ ] Create test datasets for a profitable clothing shop and a bakery under financial pressure.
-- [ ] Add exportable PDF/CSV analysis reports.
-- [ ] Capture screenshots and publish a short English-language demo video.
-- [ ] Deploy a public demo through Streamlit Community Cloud.
+* [x] Split code into `math_engine.py`, `ai_agents.py`, and `app.py`
+* [x] Add `test_math.py` unit tests and What-If (`0–80%`) scenario sliders
+* [x] Create test datasets for a clothing shop and a bakery under cash-gap pressure
+* [x] Deploy a public demo through Streamlit Community Cloud
+* [ ] Add configurable rent, payroll, supplier-payment, and tax schedules
+* [ ] Add exportable PDF/CSV analysis reports and capture final screenshots
 
 ## Repository Structure
 
 ```text
 FinGuard-AI/
-├── app.py                  # Streamlit application
-├── coffee_shop_data.csv    # Optional sample transaction file
+├── app.py                  # Streamlit user interface
+├── math_engine.py          # Data loading, financial calculations, What-If, Plotly chart
+├── ai_agents.py            # Gemini advisor and Math Guard self-verification
+├── test_math.py            # Unit tests for math_engine.py
 ├── requirements.txt        # Python dependencies
-├── .gitignore              # Excludes secrets and local files
-├── README.md                # Project overview and documentation
-└── docs/
-    └── images/              # Screenshots for the README
-```
+├── README.md               # Project overview and documentation
+└── assets/                 # Screenshots for the README
 
-Adjust this structure to match the files actually committed to the repository.
+```
 
 ## Acknowledgements and Documentation Principles
 
 This README follows the idea that project documentation should quickly explain the problem, the solution, how to run the software, and its limitations. GitHub recommends using a README to explain a project’s purpose, usefulness, and getting-started steps. Tom Preston-Werner’s essay on *Readme Driven Development* argues that writing a concise project description helps clarify what the software is intended to do.
 
-- [GitHub Docs: About README files](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes)
-- [Tom Preston-Werner: Readme Driven Development](https://tom.preston-werner.com/2010/08/23/readme-driven-development)
-- [Federal Reserve Banks: 2024 Small Business Credit Survey — Report on Employer Firms](https://www.fedsmallbusiness.org/-/media/project/clevelandfedtenant/fsbsite/reports/2024/2024-report-on-employer-firms.pdf)
+* [GitHub Docs: About README files](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes)
+* [Tom Preston-Werner: Readme Driven Development](https://tom.preston-werner.com/2010/08/23/readme-driven-development)
+* [Federal Reserve Banks: 2024 Small Business Credit Survey — Report on Employer Firms](https://www.fedsmallbusiness.org/-/media/project/clevelandfedtenant/fsbsite/reports/2024/2024-report-on-employer-firms.pdf)
 
 ## Author
 
-**Project author:** _atalantalab_  
-**Project:** FinGuard AI / FinAI  
+**Project author:** *atalantalab*
+
+**Project:** FinGuard AI / FinAI
+
 **Purpose:** Financial analytics and AI-assisted cash-flow early warning for small businesses
 
 ---
 
 *FinGuard AI is an educational and decision-support prototype. All financial forecasts, scores, and AI-generated suggestions should be reviewed before being used in real business decisions.*
+
+```
+
+```
