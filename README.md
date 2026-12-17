@@ -16,7 +16,7 @@
 
 | Store metrics and chart | Store AI advisor and limits | Bakery metrics and cash-gap chart | Bakery AI advisor and limits |
 |---|---|---|---|
-| ![Store metrics and chart](assets/store2.png) | ![Store AI advisor and limits](assets/store1%20(2).png) | ![Bakery metrics and cash-gap chart](assets/bakery2.png) | ![Bakery AI advisor and limits](assets/bakery1%20(2).png) |
+| ![Store metrics and chart](assets/store2.png) | ![Store AI advisor and limits](assets/store1%20(2).png) | ![Bakery metrics and cash-gap chart](assets/bakery1%20(2).png) | ![Bakery AI advisor and limits](assets/bakery2.png) |
 
 ## What it does
 
