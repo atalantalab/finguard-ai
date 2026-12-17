@@ -14,9 +14,9 @@
 
 ## See it in action
 
-| Store metrics and health index | Store cash-flow chart | Bakery cash-gap chart | Bakery recovery plan |
+| Store metrics and chart | Store AI advisor and limits | Bakery metrics and cash-gap chart | Bakery AI advisor and limits |
 |---|---|---|---|
-| ![Store metrics and health index](assets/store.png) | ![Store cash-flow chart](assets/store1.png) | ![Bakery cash-gap chart](assets/bakery.png) | ![Bakery AI recovery plan](assets/bakery1.png) |
+| ![Store metrics and chart](assets/store2.png) | ![Store AI advisor and limits](assets/store1%20(2).png) | ![Bakery metrics and cash-gap chart](assets/bakery2.png) | ![Bakery AI advisor and limits](assets/bakery1%20(2).png) |
 
 ## What it does
 
@@ -44,22 +44,22 @@ streamlit run app.py
 
 Open the local URL printed by Streamlit. Choose **«Запустить пример кофейни»** to explore the dashboard with built-in sample data, or upload your own CSV.
 
-To enable Gemini recommendations, create .streamlit/secrets.toml:
+To enable Gemini recommendations, create `.streamlit/secrets.toml`:
 
 ~~~toml
 GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
 ~~~
 
-You can also set GEMINI_API_KEY as an environment variable. Never commit API keys, credentials, or the secrets file. Add it to .gitignore; for Streamlit Community Cloud, enter the key in the app's Secrets settings.
+You can also set `GEMINI_API_KEY` as an environment variable. Never commit API keys, credentials, or the secrets file. Add it to `.gitignore`; for Streamlit Community Cloud, enter the key in the app's Secrets settings.
 
 ## How it works
 
 1. **Load data.** The app reads a transaction CSV or creates the sample coffee-shop dataset.
-2. **Clean and calculate.** math_engine.py normalizes dates, transaction types, categories, and amounts, then calculates cash-flow metrics, the health index, the forecast, and expense changes.
+2. **Clean and calculate.** `math_engine.py` normalizes dates, transaction types, categories, and amounts, then calculates cash-flow metrics, the health index, the forecast, and expense changes.
 3. **Explore scenarios.** What-If sliders recalculate the forecast as revenue or the largest expense category changes.
-4. **Draft recommendations.** ai_agents.py sends the prepared report to Google Gemini and requests three practical steps in each supported language.
+4. **Draft recommendations.** `ai_agents.py` sends the prepared report to Google Gemini and requests three practical steps in each supported language.
 5. **Check the numbers.** The Critic / Math Guard checks numerical claims against the verified pandas metrics. Retry and fallback handling is used when needed.
-6. **Review the result.** app.py presents the metrics, chart, scenarios, recommendations, and methodology notes in Streamlit.
+6. **Review the result.** `app.py` presents the metrics, chart, scenarios, recommendations, and methodology notes in Streamlit.
 
 ~~~text
 [CSV or demo data]
@@ -86,23 +86,23 @@ These are reference results from the included synthetic or test datasets, using 
 | Sample business | Current balance | Projected cash gap | Deficit | Health index | Largest expense change | Average daily net flow |
 |---|---:|---|---:|---:|---|---:|
 | **Coffee shop demo** | 13,804,500 ₸ | None projected | 0 ₸ | 100 / 100 | salaries (+260,000 ₸; 100.0%) | +136,717 ₸ |
-| **Clothing store** (clothing_store.csv) | 2,090,000 ₸ | None projected | 0 ₸ | 90 / 100 | inventory (0.0% period change) | +118,000 ₸ |
-| **Bakery** (bakery_cash_gap.csv) | 83,000 ₸ | 2026-10-18* | 10,800 ₸ | 0 / 100 | flour_ingredients (+60,000 ₸; 63.2%) | −13,400 ₸ |
+| **Clothing store** | 2,090,000 ₸ | None projected | 0 ₸ | 90 / 100 | inventory (0.0% period change) | +118,000 ₸ |
+| **Bakery** | 83,000 ₸ | 2026-10-18* | 10,800 ₸ | 0 / 100 | flour_ingredients (+60,000 ₸; 63.2%) | −13,400 ₸ |
 
 *The bakery date is the result recorded for the sample dataset; it is not a live forecast from today's date.*
 
 ## CSV format
 
-The app expects a semicolon-delimited CSV. Amounts are positive values; type determines whether each transaction is income or expense. current_balance is the balance after the transaction.
+The app expects a semicolon-delimited CSV. Amounts are positive values; `type` determines whether each transaction is income or expense. `current_balance` is the balance after the transaction.
 
 | Column | Meaning | Example |
 |---|---|---|
-| date | Transaction date | 2026-12-11 |
-| type | income or expense | expense |
-| category | Expense or income category | milk_syrups |
-| amount_kzt | Positive amount in KZT | 45000 |
-| description | Short transaction note | Milk and syrups purchase |
-| current_balance | Balance after the transaction | 906542 |
+| `date` | Transaction date | 2026-12-11 |
+| `type` | `income` or `expense` | expense |
+| `category` | Expense or income category | milk_syrups |
+| `amount_kzt` | Positive amount in KZT | 45000 |
+| `description` | Short transaction note | Milk and syrups purchase |
+| `current_balance` | Balance after the transaction | 906542 |
 
 ~~~csv
 date;type;category;amount_kzt;description;current_balance
@@ -122,7 +122,7 @@ Use consistent dates, transaction types, and categories. The parser cleans space
 | Interface | Streamlit | Upload, controls, dashboard, and tables |
 | Financial calculations | pandas | CSV processing and deterministic metrics |
 | Charts | Plotly | Interactive cash-balance forecast |
-| AI advisor and check | Google Gemini API (google-genai) | Bilingual recommendations and Math Guard audit |
+| AI advisor and check | Google Gemini API (`google-genai`) | Bilingual recommendations and Math Guard audit |
 | Automated checks | pytest | Calculation and data-handling checks |
 | Hosting | Streamlit Community Cloud | Public demo |
 
@@ -130,15 +130,14 @@ Use consistent dates, transaction types, and categories. The parser cleans space
 
 ~~~text
 finguard-ai/
-├── app.py                  # Streamlit interface
-├── math_engine.py          # Data loading, calculations, What-If, and chart logic
-├── ai_agents.py            # Gemini advisor and Math Guard
-├── test_math.py            # Unit tests for financial calculations
-├── requirements.txt        # Python dependencies
-├── clothing_store.csv      # Clothing-store test dataset
-├── bakery_cash_gap.csv     # Bakery cash-gap test dataset
-├── README.md               # Project overview and instructions
-└── assets/                 # README screenshots
+├── app.py                      # Streamlit interface
+├── math_engine.py              # Data loading, calculations, What-If, and chart logic
+├── ai_agents.py                # Gemini advisor and Math Guard
+├── test_math.py                # Unit tests for financial calculations
+├── requirements.txt            # Python dependencies
+├── coffee_shop_data (4).csv    # Sample coffee-shop dataset
+├── README.md                   # Project overview and instructions
+└── assets/                     # README screenshots
 ~~~
 
 Run the calculation tests with:
@@ -162,9 +161,9 @@ FinGuard AI is an educational, early-warning, and decision-support prototype. It
 
 ## Roadmap
 
-- [x] Split code into math_engine.py, ai_agents.py, and app.py.
-- [x] Add test_math.py checks and What-If sliders from 0% to 80%.
-- [x] Add clothing-store and bakery test datasets.
+- [x] Split code into `math_engine.py`, `ai_agents.py`, and `app.py`.
+- [x] Add `test_math.py` checks and What-If sliders from 0% to 80%.
+- [x] Test clothing-store and bakery cash-gap scenarios.
 - [x] Deploy the public Streamlit demo.
 - [ ] Add configurable rent, payroll, supplier-payment, and tax schedules.
 - [ ] Add exportable PDF and CSV reports.
@@ -189,4 +188,3 @@ The Federal Reserve survey cited above covers U.S. employer firms: 49% reported 
 ---
 
 *Review all forecasts, scores, and AI-generated suggestions before using them in real business decisions.*
-
