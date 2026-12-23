@@ -14,6 +14,17 @@
 
 ## See it in action
 
+## Bakery cash-gap walkthrough
+
+1. **Problem (`01-problem.png`):** Balance **83,000 ₸**, projected gap **-10,800 ₸** on **2026-10-18**, Health Index **0 / 100**, top leakage `flour_ingredients` (**60,000 ₸; 63.2%**).
+   ![Problem](assets/01-problem.png)
+
+2. **What-If simulation (`02-what-if.png`):** Reducing the top leakage by **70%** removes the projected gap (**0 ₸**) and raises the Health Index from **0** to **65 / 100**.
+   ![What-If](assets/02-what-if.png)
+
+3. **AI advisor & Math Guard (`03-ai-guard.png`):** Bilingual rescue plan (RU/EN) alongside the Math Guard audit note and regeneration warning.
+   ![AI and Math Guard](assets/03-ai-guard.png)
+
 | Store metrics and chart | Store AI advisor and limits | Bakery metrics and cash-gap chart | Bakery AI advisor and limits |
 |---|---|---|---|
 | ![Store metrics and chart](assets/store2.png) | ![Store AI advisor and limits](assets/store1%20(2).png) | ![Bakery metrics and cash-gap chart](assets/bakery1%20(2).png) | ![Bakery AI advisor and limits](assets/bakery2.png) |
